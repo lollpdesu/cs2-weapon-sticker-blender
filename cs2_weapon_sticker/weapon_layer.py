@@ -33,6 +33,28 @@ def find_wrapper_node(mat):
     return None
 
 
+STRENGTH_SOCKET = "Normal Strength"
+
+
+def ensure_strength_socket(wg):
+    """The wrapper's "Normal Strength" slider (0-1): how strongly the weapon's normal map shows
+    through every sticker. Added to wrappers made by older versions too. Returns True if added."""
+    if any(it.item_type == 'SOCKET' and it.in_out == 'INPUT' and it.name == STRENGTH_SOCKET
+           for it in wg.interface.items_tree):
+        return False
+    s = wg.interface.new_socket(STRENGTH_SOCKET, in_out='INPUT', socket_type='NodeSocketFloat',
+                                description="How strongly the weapon's normal map shows through the stickers. "
+                                            "0 = flat, 1 = full strength")
+    s.default_value = 0.1
+    s.min_value = 0.0
+    s.max_value = 1.0
+    try:
+        s.subtype = 'FACTOR'
+    except (AttributeError, TypeError):
+        pass
+    return True
+
+
 def _new_wrapper_group(mat):
     wg = bpy.data.node_groups.new("%s [%s]" % (WRAPPER_NAME, mat.name), 'ShaderNodeTree')
     wg[WRAPPER_TAG] = 1
@@ -45,6 +67,7 @@ def _new_wrapper_group(mat):
     s = wg.interface.new_socket("NormalMap", in_out='INPUT', socket_type='NodeSocketColor',
                                 description="The weapon's normal map (Image Texture, Non-Color). Stickers follow its bumps")
     s.default_value = (0.5, 0.5, 1.0, 1.0)
+    ensure_strength_socket(wg)
     gi = wg.nodes.new('NodeGroupInput')
     go = wg.nodes.new('NodeGroupOutput')
     uv = wg.nodes.new('ShaderNodeUVMap')
@@ -83,6 +106,7 @@ def ensure_wrapper(mat, uv_name):
 
 def relink(wg):
     """Chain the slot groups in slot order and connect the shared inputs."""
+    ensure_strength_socket(wg)
     gi = next(n for n in wg.nodes if n.bl_idname == 'NodeGroupInput')
     go = next(n for n in wg.nodes if n.bl_idname == 'NodeGroupOutput')
     uv, sep = wg.nodes[UV_NODE], wg.nodes[SEP_NODE]
@@ -95,6 +119,8 @@ def relink(wg):
         wg.links.new(prev, n.inputs["Base Shader"])
         wg.links.new(uv.outputs["UV"], n.inputs["Sticker UV"])
         wg.links.new(gi.outputs["NormalMap"], n.inputs["Base Normal"])
+        if "Base Normal Strength" in n.inputs:
+            wg.links.new(gi.outputs[STRENGTH_SOCKET], n.inputs["Base Normal Strength"])
         wg.links.new(sep.outputs[0], n.inputs["Weapon Sticker Mask"])
         n.location = (-300 + i * 320, 200)
         prev = n.outputs["BSDF"]
@@ -201,3 +227,26 @@ def place_sticker(context, weapon_obj, key, slot, slot_data, uv_name, sticker, s
         apply_mask(mat, wrapper, mask_img, uv0, ws.display(key) + (" Legacy" if legacy else ""))
         mask_found = True
     return mat, node, mask_found
+
+
+def upgrade_wrappers():
+    """Give "CS2 Weapon Stickers" groups from older versions the Normal Strength slider. Returns the count."""
+    count = 0
+    for wg in bpy.data.node_groups:
+        if not wg.get(WRAPPER_TAG) or not ensure_strength_socket(wg):
+            continue
+        # keep the strength the stickers had (their own Base Normal Strength, 0.1 by default)
+        value = next((n.inputs["Base Normal Strength"].default_value for n in wg.nodes
+                      if n.get("cs2_slot") and "Base Normal Strength" in n.inputs), 0.1)
+        try:
+            relink(wg)
+        except Exception as e:
+            print("CS2 sticker: could not update %s: %s" % (wg.name, e))
+        for mat in bpy.data.materials:
+            if mat.node_tree is None:
+                continue
+            for n in mat.node_tree.nodes:
+                if n.bl_idname == 'ShaderNodeGroup' and n.node_tree == wg and STRENGTH_SOCKET in n.inputs:
+                    n.inputs[STRENGTH_SOCKET].default_value = value
+        count += 1
+    return count

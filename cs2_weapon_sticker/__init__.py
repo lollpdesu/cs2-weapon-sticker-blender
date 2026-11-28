@@ -1,7 +1,7 @@
 bl_info = {
     "name": "CS2 Weapon Sticker Shader",
     "author": "Lollp",
-    "version": (1, 3, 0),
+    "version": (1, 3, 1),
     "blender": (4, 2, 0),
     "location": "Properties > Material > CS2 Weapon Sticker, 3D Viewport > Sidebar > CS2 Sticker",
     "description": "Node-based recreation of the CS2 csgo_weapon_sticker shader, with a browser that imports stickers straight from the game",
@@ -638,6 +638,11 @@ def upgrade_outdated_materials():
                 count += 1
             except Exception as e:
                 print("CS2 sticker: could not upgrade %s: %s" % (g.name, e))
+    try:
+        from . import weapon_layer
+        count += weapon_layer.upgrade_wrappers()
+    except Exception as e:
+        print("CS2 sticker: could not update weapon sticker nodes: %s" % e)
     if count:
         print("CS2 sticker: updated the node graph of %d material(s)" % count)
     return count

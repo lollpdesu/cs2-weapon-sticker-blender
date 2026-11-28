@@ -72,6 +72,7 @@ No new material or object is created. The sticker goes into the weapon's own (ac
 * **BSDF**: the weapon's shader (wired automatically); the stickers are drawn over it.
 * **Mask**: the weapon's sticker mask. The add-on loads `weapons/models/<weapon>/materials/stickers/*_sticker_mask_hd` (or `*_sticker_mask_legacy` for the legacy model) from the game and connects its red channel, sampled with the weapon's first UV map.
 * **NormalMap**: connect the weapon's normal map here (Image Texture, Non-Color) so the stickers follow its bumps.
+* **Normal Strength**: a 0-1 slider for how strongly that normal map shows through all stickers on the weapon (default 0.1; 0 = flat, 1 = full strength).
 
 Inside the group, every slot is its own sticker group (*Slot 1 | …*, *Slot 2 | …*), chained in slot order. Press **Tab** on the node to open it and change a sticker's settings, for example its **Wear**, on its slot node.
 
