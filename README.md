@@ -1,5 +1,9 @@
 # CS2 Weapon Sticker Shader for Blender
 
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/lollpdesu)
+
+The add-on is free. If you want to support it, you can buy me a coffee on Ko-fi.
+
 A Blender add-on that rebuilds the CS2 `csgo_weapon_sticker` pixel shader as shader nodes, translated from the decompiled Vulkan source. It reads stickers straight from your Counter-Strike 2 install with their textures and in-game material settings, and places them on CS2 weapon models in the game's own sticker slots. A console link from the game recreates every sticker of an item at once.
 
 ## Install
@@ -146,10 +150,6 @@ The surface computation is translated line by line: PBR color fitting (normal, l
 * The slot order follows the community guides by **pinkxzy** on Steam ([CS2](https://steamcommunity.com/sharedfiles/filedetails/?id=3168600963), [legacy](https://steamcommunity.com/sharedfiles/filedetails/?id=2590458348)).
 * Versions before 1.3.0 used the sticker slot table from **[KeisariKine/cs2-stickers-blender](https://github.com/KeisariKine/cs2-stickers-blender)**.
 * Not affiliated with or endorsed by Valve. Counter-Strike and CS2 are trademarks of Valve Corporation. The add-on reads your own game install and contains no game files.
-
-## Support
-
-The add-on is free. If you want to support it, you can buy me a coffee on [Ko-fi](https://ko-fi.com/lollpdesu).
 
 ## License
 
